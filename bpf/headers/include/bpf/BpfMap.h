@@ -131,7 +131,7 @@ class BpfMapRO {
   public:
     explicit BpfMapRO<Key, Value>(const char* pathname) {
         mMapFd.reset(mapRetrieveRO(pathname));
-        abortOnMismatch(/* writable */ false);
+        if (mMapFd.ok()) abortOnMismatch(/* writable */ false);
     }
 
     Result<Key> getFirstKey() const {
@@ -352,7 +352,7 @@ class BpfMapRW : public BpfMapRO<Key, Value> {
 
     explicit BpfMapRW<Key, Value>(const char* pathname, bool exclusive = false) {
         mMapFd.reset(exclusive ? mapRetrieveExclusiveRW(pathname) : mapRetrieveRW(pathname));
-        abortOnMismatch(/* writable */ true);
+        if (mMapFd.ok()) abortOnMismatch(/* writable */ true);
     }
 
     // Function that tries to get map from a pinned path.
